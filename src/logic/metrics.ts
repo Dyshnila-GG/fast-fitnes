@@ -3,6 +3,7 @@ import { defaultData } from '../store/defaults';
 import { migrateData } from '../store/migrate';
 import type { AppData, BodyWeightEntry, MeasurementEntry, Mode, Session } from '../types';
 import { t } from '../i18n';
+import { unwrapBackupEnvelope } from './export';
 import { newId } from './id';
 import { isNum, isObj, validSession } from './validate';
 
@@ -180,7 +181,7 @@ export function mergeImportedData(current: AppData, old: AppData): AppData {
 export function parseImport(text: string): ImportResult {
   let raw: unknown;
   try {
-    raw = JSON.parse(text.trim());
+    raw = unwrapBackupEnvelope(JSON.parse(text.trim()));
   } catch {
     return { ok: false, error: t('import.notJson') };
   }
