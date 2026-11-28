@@ -18,6 +18,10 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test -- --runInBand
       - run: npx expo prebuild --platform android --non-interactive
       - name: Build standalone release APK
         working-directory: android
