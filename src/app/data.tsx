@@ -2,7 +2,7 @@ import { Alert, ScrollView, StyleSheet } from 'react-native';
 import { Text } from '../components/Text';
 import { Button, Card } from '../components/ui';
 import { confirmImport, describeData } from '../components/data/confirmImport';
-import { exportDataFile, readBackupFile } from '../services/backup';
+import { exportCsvFile, exportDataFile, exportReadableReport, readBackupFile } from '../services/backup';
 import { useStore } from '../store/AppStore';
 import { colors, gap } from '../theme';
 
@@ -16,6 +16,9 @@ export default function DataScreen() {
       Alert.alert('Не удалось создать файл', 'Попробуй ещё раз.');
     }
   };
+
+  const exportCsv = async () => { try { await exportCsvFile(data); } catch { Alert.alert('Не удалось создать CSV', 'Попробуй ещё раз.'); } };
+  const exportReport = async () => { try { await exportReadableReport(data); } catch { Alert.alert('Не удалось создать отчёт', 'Попробуй ещё раз.'); } };
 
   const importFile = async () => {
     try {
@@ -31,13 +34,15 @@ export default function DataScreen() {
       <Card style={styles.card}>
         <Text style={styles.title}>Экспорт данных</Text>
         <Text style={styles.muted}>{describeData(data)}</Text>
-        <Text style={styles.muted}>Создаёт файл TOCHKA-export-….json. Сохрани его на устройство через системное меню.</Text>
-        <Button title="Скачать файл экспорта" onPress={exportFile} />
+        <Text style={styles.muted}>Полная копия .tochka: профиль, тренировки, подходы, RIR, рекорды, питание, сон, активности, настройки и фотографии блюд. Файл можно восстановить в TOCHKA на другом устройстве.</Text>
+        <Button title="Скачать полную копию (.tochka)" onPress={exportFile} />
+        <Button title="Экспорт тренировок (.csv)" variant="secondary" onPress={exportCsv} />
+        <Button title="Читаемый отчёт (.html)" variant="secondary" onPress={exportReport} />
       </Card>
       <Card style={styles.card}>
         <Text style={styles.title}>Импорт данных</Text>
-        <Text style={styles.muted}>Выбери JSON-файл из старого приложения. По умолчанию история добавится к текущим данным — новые тренировки, вес и замеры не удалятся.</Text>
-        <Button title="Выбрать файл и импортировать" variant="secondary" onPress={importFile} />
+        <Text style={styles.muted}>Выбери файл .tochka или старый JSON-экспорт TOCHKA. Перед импортом приложение проверит целостность файла. Можно добавить историю к текущим данным или заменить их копией. По умолчанию история добавится к текущим данным — новые тренировки, вес и замеры не удалятся.</Text>
+        <Button title="Выбрать файл для импорта" variant="secondary" onPress={importFile} />
       </Card>
     </ScrollView>
   );
