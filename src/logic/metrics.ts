@@ -182,8 +182,8 @@ export function parseImport(text: string): ImportResult {
   let raw: unknown;
   try {
     raw = unwrapBackupEnvelope(JSON.parse(text.trim()));
-  } catch {
-    return { ok: false, error: t('import.notJson') };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : t('import.notJson') };
   }
   if (!isObj(raw) || (raw.version !== 1 && raw.version !== 2 && raw.version !== 3)) return { ok: false, error: t('import.unknown') };
   const p = raw.profile;
